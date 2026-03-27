@@ -229,8 +229,8 @@ Side-by-side extensions are **standalone applications or services** deployed on 
 │                    SAP BTP                          │
 │                                                     │
 │  ┌──────────────────────────────────────────────┐   │
-│  │           CAP Application                     │   │
-│  │                                               │   │
+│  │           CAP Application                    │   │
+│  │                                              │   │
 │  │  ┌─────────┐  ┌──────────┐  ┌─────────────┐  │   │
 │  │  │ CDS     │  │ Service  │  │ Event       │  │   │
 │  │  │ Domain  │  │ Layer    │  │ Handlers    │  │   │

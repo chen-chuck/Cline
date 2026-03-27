@@ -1,0 +1,134 @@
+# SAP Business Suite Extension Documentation — Project Rules
+
+## Project Overview
+
+This repository contains **technical documentation** for SAP Business Suite extensibility — covering custom field extension patterns, agent-driven (Joule) flows, and use-case validation across:
+
+- **SAP Sales Cloud V2** — CRM, quoting, opportunity, account, lead, and contact extensibility
+- **SAP S/4HANA Public Cloud** — ERP extensibility across sales, procurement, finance, logistics, and manufacturing business objects
+- **SAP Extensibility Portal** — Cross-application field extension orchestration (Sales Cloud ↔ S/4HANA)
+- **SAP BTP** — Side-by-side extensions (CAP, SAP Build Apps, SAP Build Process Automation, custom Fiori)
+- **SAP Integration Suite / Event Mesh** — Process extensions and event-driven integration patterns
+
+## Repository Structure
+
+| File | Description |
+|---|---|
+| `SAP_Business_Suite_Extension_Approach.md` | Master reference: Clean Core principle, 3-pillar extension model (In-App / Side-by-Side / Process), decision framework, governance, lifecycle management, and application-specific extension points |
+| `Cross_Application_Field_Extension_Flow.md` | Agent-driven (Joule) flows for 3 scenarios: Sales Cloud only, S/4HANA only, and combined cross-app extension via the Extensibility Portal. 21 use cases with ~3-interaction user flows. |
+| `Sales_Quote_Custom_Fields.md` | 108+ custom fields for Sales Quotes in SAP Sales Cloud, organized across 12 functional categories. Includes 10 end-to-end test scenarios (top customer pain points) with simulated Joule ↔ User conversations. |
+| `Use_Case_Validation_Report.md` | Validates all 21 use cases in Cross_Application_Field_Extension_Flow.md for customer relevance and pain severity. 14 Critical + 7 High severity ratings. All 21 pass. |
+
+## Core Concepts & Terminology
+
+### Extension Tiers
+- **Tier 1 (In-App / Key User)**: Custom fields, business rules, screen adaptation, workflows — no-code, upgrade-safe
+- **Tier 2 (Side-by-Side / Developer)**: CAP apps, SAP Build Apps, custom Fiori on SAP BTP — fully decoupled
+- **Tier 3 (Process / Integration)**: SAP Integration Suite, Event Mesh, cross-system orchestration
+
+### Key Technologies
+- **Extensibility Portal**: Orchestrates cross-app field creation and successor mapping (Sales Cloud ↔ S/4HANA)
+- **Key User Extensibility API**: OData V2 — used to create/manage custom fields in SAP Sales Cloud
+- **Custom Fields API**: OData V4 — used to create/manage custom fields in SAP S/4HANA Public Cloud
+- **Joule**: SAP's AI assistant — the agent that drives ~3-interaction extension flows
+- **CAP**: Cloud Application Programming Model — Node.js or Java on BTP for side-by-side apps
+- **BAdI**: Business Add-In — S/4HANA ABAP Cloud extension point for custom logic
+- **CDS Views**: Core Data Services — analytical views in S/4HANA combining standard + custom fields
+
+### Running Example
+The **Account Fulfillment** field on the **Sales Quote** is the primary running example used across all three scenarios. It demonstrates the field's lifecycle:
+- Scenario 1: Sales Cloud only (CRM-internal)
+- Scenario 3: Cross-app (Quote → Sales Order → Delivery → Invoice)
+
+### Supported Cross-App Flows (Extensibility Portal)
+- Sales Cloud Sales Quote (Header/Item) → S/4HANA Sales Order (Header/Item)
+- Sales Cloud Account → S/4HANA Business Partner
+- Sales Cloud Opportunity → S/4HANA Sales Order
+
+### S/4HANA Document Flow Propagation
+- Sales Order → Outbound Delivery → Billing Document (Header and Item)
+- Purchase Requisition → Purchase Order
+
+## Document Conventions
+
+### Field Naming Standards
+- Custom fields use prefix `ZZ_` (e.g., `ZZ_ACCOUNT_FULFILLMENT`)
+- Extension projects use format `PROJ-EXT-<YYYYMMDD>-<NNN>`
+- Extension project names use `ZEXT_` prefix
+
+### Field Type Reference
+| Type | Usage |
+|---|---|
+| Text | Free-text input (short: 255 chars, multi-line) |
+| Number | Numeric values, percentages |
+| Amount | Currency values (inherits document currency) |
+| Date / Date-Time | Date fields and timestamps |
+| Checkbox | Boolean flags (Yes/No) |
+| Dropdown | Single-select from predefined values |
+| Multi-Select | Multi-value selection |
+| Lookup | Reference to another business object |
+| Calculated | Derived from formula or business rule |
+
+### Agent Interaction Pattern (Joule Design Principle)
+All use cases follow a ≤3-interaction design:
+1. User describes business need (1–2 sentences)
+2. Agent proposes plan + user confirms + provides dropdown values
+3. Agent executes fully automated, confirms with summary table
+
+## Key Business Rules & Pain Points Documented
+
+### Top 10 Customer Pain Points (Sales_Quote_Custom_Fields.md)
+1. **P1** — Field created in Sales Cloud doesn't appear in S/4HANA (missing cross-app mapping)
+2. **P1** — Multiple fields require separate projects (should be one project)
+3. **P1** — New dropdown value not synced to S/4HANA successor system
+4. **P2** — No validation/default logic on custom fields → bad data flows to ERP
+5. **P2** — Field doesn't carry through Quote → Order → Delivery → Invoice
+6. **P2** — Renaming a field breaks integration (label vs. technical name confusion)
+7. **P2** — Item-level field extension is confusing (different from header)
+8. **P3** — No safe deprecation workflow for fields with cross-app mappings
+9. **P2** — Too many fields on screen; need conditional visibility
+10. **P3** — Custom fields not available in reports/analytics
+
+### Governance Principles (Never Violate)
+- **Never modify standard SAP code** — use extension points and APIs only
+- **Never delete a field to rename it** — update the label only (data loss + integration breakage)
+- **Always sync dropdown values** to successor systems when adding new values
+- **Always plan cross-app mappings end-to-end** before activating (full document lifecycle)
+- **Always add fields to analytics data sources explicitly** — not automatic
+
+## Writing & Documentation Standards
+
+### When adding new use cases:
+- Follow the 5-step flow: Business Need → Agent Proposes → User Confirms → Agent Executes → Agent Confirms
+- Include a simulated Joule ↔ User conversation
+- Include an End-to-End Execution Detail table with: Step | Action | API/Method | Validation
+- Include Acceptance Criteria as a checklist
+- Reference the running example (Account Fulfillment / Sales Quote) where applicable
+
+### When documenting APIs:
+- Sales Cloud custom fields: OData V2 (Key User Extensibility API)
+- S/4HANA custom fields: OData V4 (Custom Fields API)
+- Extensibility Portal: REST API
+- Cross-app orchestration: Extensibility Portal REST API → triggers both systems
+
+### When referencing KBAs:
+| KBA | Topic |
+|---|---|
+| KBA 3301945 | Cross-app field mapping failures |
+| KBA 3187234 | Multi-field extension projects |
+| KBA 3415672 | Dropdown value sync issues |
+| KBA 3298451 | Conditional mandatory fields |
+| KBA 3356789 | Document flow propagation gaps |
+| KBA 3402156 | Field label vs. technical name |
+| KBA 3389012 | Item-level field extension |
+| KBA 3421098 | Field deprecation/deletion impact |
+| KBA 3445231 | Conditional field visibility |
+| KBA 3467890 | Analytics enablement for custom fields |
+
+## Related SAP Resources
+- SAP Extensibility Explorer: https://extensibilityexplorer.cfapps.eu10.hana.ondemand.com
+- SAP Business Accelerator Hub: https://api.sap.com
+- SAP Help Portal (S/4HANA Cloud): https://help.sap.com/docs/SAP_S4HANA_CLOUD
+- SAP Help Portal (Sales Cloud): https://help.sap.com/docs/SAP_SALES_CLOUD
+- SAP CAP Documentation: https://cap.cloud.sap
+- SAP Discovery Center: https://discovery-center.cloud.sap
